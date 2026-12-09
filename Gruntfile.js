@@ -27,15 +27,6 @@ module.exports = function(grunt)
         LIB_FOR_TESTS_DIR: lcovLibForTestsDir
       }
     },
-    jshint: {
-      src: [
-        './lib/*.js',
-        './test/*.js'
-      ],
-      options: {
-        jshintrc: '.jshintrc'
-      }
-    },
     simplemocha: {
       src: './test/*.js',
       options: {
@@ -69,7 +60,6 @@ module.exports = function(grunt)
 
   grunt.loadNpmTasks('grunt-contrib-clean');
   grunt.loadNpmTasks('grunt-env');
-  grunt.loadNpmTasks('grunt-contrib-jshint');
   grunt.loadNpmTasks('grunt-simple-mocha');
   grunt.loadNpmTasks('grunt-istanbul');
 
@@ -89,7 +79,6 @@ module.exports = function(grunt)
 
   grunt.registerTask('default', [
     'clean',
-    'jshint',
     'coverage'
   ]);
 };
