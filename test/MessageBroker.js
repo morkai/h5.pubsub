@@ -305,6 +305,17 @@ describe("MessageBroker", function()
       mb.subscribe.bind(mb, '..').should.throw();
       mb.count().should.eql({});
     });
+
+    it("should throw an Error if the specified topic is not a string", function()
+    {
+      var mb = new MessageBroker();
+
+      mb.subscribe.bind(mb, null).should.throw(/^Invalid subscription topic/);
+      mb.subscribe.bind(mb, 123).should.throw(/^Invalid subscription topic/);
+      mb.subscribe.bind(mb, ['a']).should.throw(/^Invalid subscription topic/);
+      mb.subscribe.bind(mb, {toString: 1}).should.throw(/^Invalid subscription topic/);
+      mb.count().should.eql({});
+    });
   });
 
   describe("unsubscribe", function()
@@ -405,6 +416,33 @@ describe("MessageBroker", function()
       mb.unsubscribe.bind(mb, '.').should.throw();
       mb.unsubscribe.bind(mb, '..').should.throw();
       mb.count().should.eql({});
+    });
+
+    it("should throw an Error if the specified topic is not a string", function()
+    {
+      var mb = new MessageBroker();
+
+      mb.unsubscribe.bind(mb, null).should.throw(/^Invalid subscription topic/);
+      mb.unsubscribe.bind(mb, 123).should.throw(/^Invalid subscription topic/);
+      mb.count().should.eql({});
+    });
+
+    it("should allow new subscriptions and messages after all subscriptions were removed", function()
+    {
+      var mb = new MessageBroker();
+      var calls = [];
+      var sub1;
+
+      mb.subscribe('a');
+      mb.unsubscribe();
+
+      sub1 = mb.subscribe('a', function() { calls.push(1); sub1.cancel(); });
+      mb.subscribe('a', function() { calls.push(2); });
+      mb.publish('a');
+      mb.publish('a');
+
+      calls.should.eql([1, 2, 2]);
+      mb.count().should.eql({'a': 1});
     });
   });
 
@@ -770,6 +808,15 @@ describe("MessageBroker", function()
       mb.publish.bind(mb, '').should.throw();
       mb.publish.bind(mb, '.').should.throw();
       mb.publish.bind(mb, '..').should.throw();
+      mb.count().should.eql({});
+    });
+
+    it("should throw an Error if the specified topic is not a string", function()
+    {
+      var mb = new MessageBroker();
+
+      mb.publish.bind(mb, undefined).should.throw(/^Invalid subscription topic/);
+      mb.publish.bind(mb, 123).should.throw(/^Invalid subscription topic/);
       mb.count().should.eql({});
     });
 
@@ -1286,6 +1333,170 @@ describe("MessageBroker", function()
 
       calls.should.be.eql([1, 2, 2, 2]);
       mb.count().should.be.eql({a: 1});
+    });
+  });
+
+  describe("topic parts that are Object.prototype property names", function()
+  {
+    var TOPICS = [
+      'constructor',
+      '__proto__',
+      'toString',
+      'valueOf',
+      'hasOwnProperty',
+      'a.hasOwnProperty.b',
+      'a.b.valueOf',
+      '__proto__.constructor.toString'
+    ];
+
+    function createCount(topics)
+    {
+      // JSON.parse() creates an own `__proto__` property.
+      var pairs = topics.map(function(topic) { return JSON.stringify(topic) + ':1'; });
+
+      return JSON.parse('{' + pairs.join(',') + '}');
+    }
+
+    it("should send messages to subscriptions of these topics", function()
+    {
+      var mb = new MessageBroker();
+
+      TOPICS.forEach(function(topic)
+      {
+        var calls = [];
+
+        mb.subscribe(topic, function(message, actualTopic) { calls.push([message, actualTopic]); });
+        mb.publish(topic, 'hello');
+
+        calls.should.eql([['hello', topic]], topic);
+      });
+    });
+
+    it("should not send messages to subscriptions of other topics", function()
+    {
+      var mb = new MessageBroker();
+      var calls = 0;
+
+      mb.subscribe('a', function() { ++calls; });
+      mb.subscribe('constructor', function() { ++calls; });
+      mb.subscribe('__proto__.b', function() { ++calls; });
+
+      mb.publish('toString');
+      mb.publish('a.constructor');
+      mb.publish('constructor.a');
+      mb.publish('__proto__');
+      mb.publish('a.__proto__.b');
+
+      calls.should.equal(0);
+    });
+
+    it("should do nothing if messages are published to these topics without subscriptions", function()
+    {
+      var mb = new MessageBroker();
+
+      TOPICS.forEach(function(topic) { mb.publish(topic); });
+
+      mb.count().should.eql({});
+    });
+
+    it("should send messages to ANY and ALL subscriptions", function()
+    {
+      var mb = new MessageBroker();
+      var calls = {};
+
+      ['*', '**', 'a.*', 'a.**', '*.constructor'].forEach(function(topic)
+      {
+        calls[topic] = [];
+
+        mb.subscribe(topic, function(message, actualTopic) { calls[topic].push(actualTopic); });
+      });
+
+      mb.publish('constructor');
+      mb.publish('a.__proto__');
+      mb.publish('a.b.toString');
+      mb.publish('x.constructor');
+
+      calls.should.eql({
+        '*': ['constructor'],
+        '**': ['constructor', 'a.__proto__', 'a.b.toString', 'x.constructor'],
+        'a.*': ['a.__proto__'],
+        'a.**': ['a.__proto__', 'a.b.toString'],
+        '*.constructor': ['x.constructor']
+      });
+    });
+
+    it("should remove subscriptions of these topics", function()
+    {
+      var mb = new MessageBroker();
+      var cancelCalls = 0;
+
+      mb.on('cancel', function() { ++cancelCalls; });
+
+      TOPICS.forEach(function(topic) { mb.subscribe(topic); });
+      TOPICS.forEach(function(topic) { mb.unsubscribe(topic); });
+
+      cancelCalls.should.equal(TOPICS.length);
+      mb.count().should.eql({});
+    });
+
+    it("should do nothing if there are no subscriptions to these topics", function()
+    {
+      var mb = new MessageBroker();
+
+      mb.subscribe('a');
+
+      TOPICS.forEach(function(topic) { mb.unsubscribe(topic); });
+
+      mb.count().should.eql({'a': 1});
+    });
+
+    it("should count subscriptions of these topics", function()
+    {
+      var mb = new MessageBroker();
+
+      TOPICS.forEach(function(topic) { mb.subscribe(topic); });
+
+      var actualCount = mb.count();
+
+      Object.keys(actualCount).sort().should.eql(TOPICS.slice().sort());
+      actualCount.should.eql(createCount(TOPICS));
+      Object.getPrototypeOf(actualCount).should.equal(Object.prototype);
+    });
+
+    it("should cancel subscriptions of these topics if the broker is destroyed", function()
+    {
+      var mb = new MessageBroker();
+      var emptyTopics = [];
+
+      mb.on('empty topic', function(topic) { emptyTopics.push(topic); });
+
+      TOPICS.forEach(function(topic) { mb.subscribe(topic); });
+
+      mb.destroy();
+
+      emptyTopics.sort().should.eql(TOPICS.slice().sort());
+      mb.count().should.eql({});
+    });
+
+    it("should support these topics in a sandbox", function()
+    {
+      var mb = new MessageBroker();
+      var sb = mb.sandbox();
+      var calls = 0;
+
+      sb.subscribe('constructor', function() { ++calls; });
+      sb.subscribe('__proto__', function() { ++calls; });
+      sb.publish('constructor');
+      sb.publish('__proto__');
+      sb.unsubscribe('constructor');
+      sb.publish('constructor');
+
+      calls.should.equal(2);
+      mb.count().should.eql(createCount(['__proto__']));
+
+      sb.destroy();
+
+      mb.count().should.eql({});
     });
   });
 });
