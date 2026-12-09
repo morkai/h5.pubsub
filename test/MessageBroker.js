@@ -1021,6 +1021,117 @@ describe("MessageBroker", function()
       expectedTopics.should.eql(actualTopics);
       mb.count().should.eql({});
     });
+
+    it("should not throw if the broker was already destroyed", function()
+    {
+      const mb = new MessageBroker();
+
+      mb.subscribe('a');
+      mb.destroy();
+
+      mb.destroy.bind(mb).should.not.throw();
+    });
+
+    it("should not throw if a cancel listener subscribes", function()
+    {
+      const mb = new MessageBroker();
+
+      mb.subscribe('a').on('cancel', function() { mb.subscribe('a'); });
+      mb.subscribe('b').on('cancel', function() { mb.subscribe('c'); });
+
+      mb.destroy.bind(mb).should.not.throw();
+    });
+
+    it("should allow a message listener to destroy the broker", function()
+    {
+      const mb = new MessageBroker();
+      let hits = 0;
+
+      mb.on('message', function() { mb.destroy(); });
+      mb.subscribe('a', function() { ++hits; });
+      mb.publish('a');
+
+      hits.should.equal(0);
+      mb.count().should.eql({});
+    });
+
+    it("should allow a new topic listener to destroy the broker", function()
+    {
+      const mb = new MessageBroker();
+
+      mb.on('new topic', function() { mb.destroy(); });
+
+      mb.subscribe.bind(mb, 'a').should.not.throw();
+    });
+  });
+
+  describe("after destroy", function()
+  {
+    function newDestroyedBroker()
+    {
+      const mb = new MessageBroker();
+
+      mb.on('message', function() {});
+      mb.subscribe('a');
+      mb.destroy();
+
+      return mb;
+    }
+
+    it("publish should not throw", function()
+    {
+      const mb = newDestroyedBroker();
+
+      mb.publish.bind(mb, 'a', 'b', {}).should.not.throw();
+    });
+
+    it("subscribe should not throw", function()
+    {
+      const mb = newDestroyedBroker();
+
+      mb.subscribe.bind(mb, 'a', function() {}).should.not.throw();
+    });
+
+    it("unsubscribe should not throw", function()
+    {
+      const mb = newDestroyedBroker();
+
+      mb.unsubscribe.bind(mb, 'a').should.not.throw();
+      mb.unsubscribe.bind(mb).should.not.throw();
+    });
+
+    it("on, off and emit should not throw", function()
+    {
+      const mb = newDestroyedBroker();
+
+      function listener() {}
+
+      mb.on.bind(mb, 'message', listener).should.not.throw();
+      mb.off.bind(mb, 'message', listener).should.not.throw();
+      mb.emit.bind(mb, 'message', 'a', 'b', {}).should.not.throw();
+    });
+
+    it("count should not throw", function()
+    {
+      const mb = newDestroyedBroker();
+
+      mb.count.bind(mb).should.not.throw();
+    });
+
+    it("sandbox should not throw", function()
+    {
+      const mb = newDestroyedBroker();
+
+      (function()
+      {
+        const sb = mb.sandbox();
+
+        sb.subscribe('a');
+        sb.publish('a');
+        sb.unsubscribe('a');
+        sb.destroy();
+      }).should.not.throw();
+    });
   });
 
   describe("on", function()

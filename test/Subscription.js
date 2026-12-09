@@ -208,6 +208,23 @@ describe("Subscription", function()
     });
   });
 
+  describe("isCancelled", function()
+  {
+    it("should return false if the subscription was not cancelled", function()
+    {
+      newSub().isCancelled().should.be.false();
+    });
+
+    it("should return true if the subscription was cancelled", function()
+    {
+      const sub = newSub();
+
+      sub.cancel();
+
+      sub.isCancelled().should.be.true();
+    });
+  });
+
   describe("on", function()
   {
     it("should register the specified message listener function", function()
@@ -470,6 +487,17 @@ describe("Subscription", function()
       sub.cancel();
 
       calls.should.equal(1);
+    });
+
+    it("should not make emit() throw", function()
+    {
+      const sub = newSub();
+
+      sub.on('message', function() {});
+      sub.cancel();
+
+      sub.emit.bind(sub, 'message', 'a', 'b', {}, sub).should.not.throw();
+      sub.emit.bind(sub, 'cancel', sub).should.not.throw();
     });
   });
 });
