@@ -175,5 +175,34 @@ describe("Sandbox", function()
 
       actual.should.be.eql(['mb']);
     });
+
+    it("should cancel all subscriptions if the topic is not specified", function()
+    {
+      const actualCancelled = [];
+      const expectedCancelled = [
+        this.sb.subscribe('a'),
+        this.sb.subscribe('a'),
+        this.sb.subscribe('b.c')
+      ];
+
+      this.mb.on('cancel', function(sub) { actualCancelled.push(sub); });
+
+      this.sb.unsubscribe();
+
+      actualCancelled.should.be.eql(expectedCancelled);
+    });
+
+    it("should not cancel any subscriptions from the parent broker if the topic is not specified", function()
+    {
+      const actual = [];
+
+      this.mb.subscribe('a', function() { actual.push('mb'); });
+      this.sb.subscribe('a', function() { actual.push('sb'); });
+
+      this.sb.unsubscribe();
+      this.sb.publish('a');
+
+      actual.should.be.eql(['mb']);
+    });
   });
 });
