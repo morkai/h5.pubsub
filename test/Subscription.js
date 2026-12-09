@@ -1,7 +1,7 @@
 'use strict';
 
-var should = require('should');
-var Subscription = require('../lib/Subscription');
+const should = require('should');
+const Subscription = require('../lib/Subscription');
 
 describe("Subscription", function()
 {
@@ -10,7 +10,7 @@ describe("Subscription", function()
     return new Subscription('1', 'a');
   }
 
-  var originalCompileFilter = Subscription.compileFilter;
+  const originalCompileFilter = Subscription.compileFilter;
 
   function restoreCompileFilter()
   {
@@ -29,14 +29,14 @@ describe("Subscription", function()
   {
     it("should return a JSON object with id, topic, filter and limit properties", function()
     {
-      var expected = {
+      const expected = {
         id: '1',
         topic: 'a',
         filter: null,
         limit: 3
       };
 
-      var sub = new Subscription(expected.id, expected.topic);
+      const sub = new Subscription(expected.id, expected.topic);
       sub.setLimit(expected.limit);
 
       sub.toJSON().should.eql(expected);
@@ -44,16 +44,16 @@ describe("Subscription", function()
 
     it("should return a source of the filter function", function()
     {
-      var filter = function(message)
+      const filter = function(message)
       {
         return typeof message === 'string';
       };
-      var expected = filter.toString();
+      const expected = filter.toString();
 
-      var sub = newSub();
+      const sub = newSub();
       sub.setFilter(filter);
 
-      var actual = sub.toJSON().filter;
+      const actual = sub.toJSON().filter;
 
       actual.should.equal(expected);
     });
@@ -63,8 +63,8 @@ describe("Subscription", function()
   {
     it("should return the subscription ID", function()
     {
-      var id = 'expectedId';
-      var sub = new Subscription(id, 'a');
+      const id = 'expectedId';
+      const sub = new Subscription(id, 'a');
 
       sub.getId().should.equal(id);
     });
@@ -74,8 +74,8 @@ describe("Subscription", function()
   {
     it("should return the subscription topic", function()
     {
-      var topic = 'expected.topic';
-      var sub = new Subscription('1', topic);
+      const topic = 'expected.topic';
+      const sub = new Subscription('1', topic);
 
       sub.getTopic().should.equal(topic);
     });
@@ -90,8 +90,8 @@ describe("Subscription", function()
 
     it("should return the set filter", function()
     {
-      var filter = function() { return true; };
-      var sub = newSub().setFilter(filter);
+      const filter = function() { return true; };
+      const sub = newSub().setFilter(filter);
 
       sub.getFilter().should.equal(filter);
     });
@@ -106,8 +106,8 @@ describe("Subscription", function()
 
     it("should set the filter to the specified function", function()
     {
-      var filter = function() { return true; };
-      var sub = newSub();
+      const filter = function() { return true; };
+      const sub = newSub();
 
       sub.setFilter(filter);
 
@@ -116,8 +116,8 @@ describe("Subscription", function()
 
     it("should compile the specified filter if it is not a function", function()
     {
-      var actualFilter = null;
-      var expectedFilter = {foo: {$gt: 7}};
+      let actualFilter = null;
+      const expectedFilter = {foo: {$gt: 7}};
 
       Subscription.compileFilter = function(filter)
       {
@@ -136,14 +136,14 @@ describe("Subscription", function()
     {
       Subscription.compileFilter = function() { return 'NOT_A_FUNCTION'; };
 
-      var sub = newSub();
+      const sub = newSub();
 
       sub.setFilter.bind(sub, {a: 1}).should.throw();
     });
 
     it("should return self", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.setFilter(function() {}).should.equal(sub);
     });
@@ -166,7 +166,7 @@ describe("Subscription", function()
   {
     it("should set the subscription limit to the specified value", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.setLimit(10);
 
@@ -175,7 +175,7 @@ describe("Subscription", function()
 
     it("should throw an Error if the specified limit is less than 1", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.setLimit.bind(sub, 0).should.throw();
       sub.setLimit.bind(sub, -10).should.throw();
@@ -183,7 +183,7 @@ describe("Subscription", function()
 
     it("should return self", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.setLimit(1).should.equal(sub);
     });
@@ -198,7 +198,7 @@ describe("Subscription", function()
 
     it("should return the number of sent messages", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.send('a', null, {});
       sub.send('b', null, {});
@@ -212,8 +212,8 @@ describe("Subscription", function()
   {
     it("should register the specified message listener function", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('message', function() { ++calls; });
       sub.send('a', null, {});
@@ -223,8 +223,8 @@ describe("Subscription", function()
 
     it("should register the specified cancel listener function", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('cancel', function() { ++calls; });
       sub.cancel();
@@ -234,8 +234,8 @@ describe("Subscription", function()
 
     it("should register the specified multiple listener functions", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('cancel', function() { ++calls; });
       sub.on('cancel', function() { ++calls; });
@@ -246,7 +246,7 @@ describe("Subscription", function()
 
     it("should throw an Error if the specified event name is invalid", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       function test()
       {
@@ -258,7 +258,7 @@ describe("Subscription", function()
 
     it("should do nothing if the subscription was cancelled", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.cancel();
 
@@ -270,8 +270,8 @@ describe("Subscription", function()
   {
     it("should remove the specified message listener function", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       function cb() { ++calls; }
 
@@ -284,9 +284,9 @@ describe("Subscription", function()
 
     it("should remove only the specified listener function of 2", function()
     {
-      var calls1 = 0;
-      var calls2 = 0;
-      var sub = newSub();
+      let calls1 = 0;
+      let calls2 = 0;
+      const sub = newSub();
 
       function cb() { ++calls1; }
 
@@ -301,10 +301,10 @@ describe("Subscription", function()
 
     it("should remove only the specified listener function of 3", function()
     {
-      var calls1 = 0;
-      var calls2 = 0;
-      var calls3 = 0;
-      var sub = newSub();
+      let calls1 = 0;
+      let calls2 = 0;
+      let calls3 = 0;
+      const sub = newSub();
 
       function cb() { ++calls1; }
 
@@ -321,7 +321,7 @@ describe("Subscription", function()
 
     it("should throw an Error if the specified event name is invalid", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       function test()
       {
@@ -333,7 +333,7 @@ describe("Subscription", function()
 
     it("should do nothing if the subscription was cancelled", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.cancel();
 
@@ -342,14 +342,14 @@ describe("Subscription", function()
 
     it("should do nothing if the no listeners were registered", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.off('message', function() {});
     });
 
     it("should do nothing if the the specified listener was not registered", function()
     {
-      var sub = newSub();
+      const sub = newSub();
 
       sub.on('message', function() {});
       sub.on('message', function() {});
@@ -363,8 +363,8 @@ describe("Subscription", function()
   {
     it("should not emit a message event if the subscription was cancelled", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('message', function() { ++calls; });
       sub.cancel();
@@ -375,8 +375,8 @@ describe("Subscription", function()
 
     it("should not emit a message event if the filter does not match the message", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.setFilter(function() { return false; });
       sub.on('message', function() { ++calls; });
@@ -387,9 +387,9 @@ describe("Subscription", function()
 
     it("should pass message, topic, meta and self to the filter function", function()
     {
-      var sub = newSub();
-      var expectedArgs = ['message', 'topic', {me: 'ta'}, sub];
-      var actualArgs = [];
+      const sub = newSub();
+      const expectedArgs = ['message', 'topic', {me: 'ta'}, sub];
+      let actualArgs = [];
 
       sub.setFilter(function() { actualArgs = Array.prototype.slice.call(arguments); });
       sub.send(expectedArgs[1], expectedArgs[0], expectedArgs[2]);
@@ -399,8 +399,8 @@ describe("Subscription", function()
 
     it("should emit a message event", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('message', function() { ++calls; });
       sub.send('a', null, {});
@@ -410,8 +410,8 @@ describe("Subscription", function()
 
     it("should invoke all message listeners", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('message', function() { ++calls; });
       sub.on('message', function() { ++calls; });
@@ -423,8 +423,8 @@ describe("Subscription", function()
 
     it("should cancel the subscription if the message limit was reached", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('cancel', function() { ++calls; });
       sub.setLimit(1);
@@ -438,8 +438,8 @@ describe("Subscription", function()
   {
     it("should emit a cancel event", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('cancel', function() { ++calls; });
       sub.cancel();
@@ -449,8 +449,8 @@ describe("Subscription", function()
 
     it("should invoke all cancel listeners", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('cancel', function() { ++calls; });
       sub.on('cancel', function() { ++calls; });
@@ -462,8 +462,8 @@ describe("Subscription", function()
 
     it("should do nothing if the subscription was already cancelled", function()
     {
-      var calls = 0;
-      var sub = newSub();
+      let calls = 0;
+      const sub = newSub();
 
       sub.on('cancel', function() { ++calls; });
       sub.cancel();

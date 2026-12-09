@@ -2,9 +2,9 @@
 
 require('should');
 
-var MessageBroker = require('../lib/MessageBroker');
-var Sandbox = require('../lib/Sandbox');
-var Subscription = require('../lib/Subscription');
+const MessageBroker = require('../lib/MessageBroker');
+const Sandbox = require('../lib/Sandbox');
+const Subscription = require('../lib/Subscription');
 
 describe("Sandbox", function()
 {
@@ -27,8 +27,8 @@ describe("Sandbox", function()
   {
     it("should remove only listeners registered by the sandbox", function()
     {
-      var sandboxHits = 0;
-      var brokerHits = 0;
+      let sandboxHits = 0;
+      let brokerHits = 0;
 
       this.sb.subscribe('a', function() { ++sandboxHits; });
       this.mb.subscribe('a', function() { ++brokerHits; });
@@ -41,8 +41,8 @@ describe("Sandbox", function()
 
     it("should cancel only subscriptions made by the sandbox", function()
     {
-      var actualCancelled = [];
-      var expectedCancelled = [];
+      const actualCancelled = [];
+      const expectedCancelled = [];
 
       this.mb.on('cancel', function(sub) { actualCancelled.push(sub); });
       this.mb.subscribe('a');
@@ -61,8 +61,8 @@ describe("Sandbox", function()
   {
     it("should return an instance of Sandbox bound to the creating Sandbox", function()
     {
-      var sb = this.sb.sandbox();
-      var hits = 0;
+      const sb = this.sb.sandbox();
+      let hits = 0;
 
       sb.should.an.instanceOf(Sandbox);
 
@@ -78,8 +78,8 @@ describe("Sandbox", function()
   {
     it("should publish to parent broker", function()
     {
-      var actualArgs = null;
-      var expectedArgs = ['a', 'b', {a: 'b'}];
+      let actualArgs = null;
+      const expectedArgs = ['a', 'b', {a: 'b'}];
 
       this.mb.on('message', function()
       {
@@ -101,7 +101,7 @@ describe("Sandbox", function()
   {
     it("should add subscription for the specified topic", function()
     {
-      var hits = 0;
+      let hits = 0;
 
       this.mb.on('new topic', function() { ++hits; });
 
@@ -112,7 +112,7 @@ describe("Sandbox", function()
 
     it("should return an instance of Subscription with the specified topic", function()
     {
-      var sub = this.sb.subscribe('a');
+      const sub = this.sb.subscribe('a');
 
       sub.should.be.an.instanceOf(Subscription);
       sub.getTopic().should.be.equal('a');
@@ -120,9 +120,9 @@ describe("Sandbox", function()
 
     it("should return an instance of Subscription with the specified message listener", function()
     {
-      var hits = 0;
+      let hits = 0;
 
-      var sub = this.sb.subscribe('a', function() { ++hits; });
+      const sub = this.sb.subscribe('a', function() { ++hits; });
 
       sub.should.be.an.instanceOf(Subscription);
 
@@ -136,7 +136,7 @@ describe("Sandbox", function()
   {
     it("should cancel subscription for the specified topic", function()
     {
-      var hits = 0;
+      let hits = 0;
 
       this.sb.subscribe('a').on('cancel', function() { ++hits; });
 
@@ -147,7 +147,7 @@ describe("Sandbox", function()
 
     it("should cancel all subscriptions for the specified topic", function()
     {
-      var actualTopics = [];
+      const actualTopics = [];
 
       function hitTopic(_, topic) { actualTopics.push(topic); }
 
@@ -165,7 +165,7 @@ describe("Sandbox", function()
 
     it("should not cancel any subscriptions from the parent broker", function()
     {
-      var actual = [];
+      const actual = [];
 
       this.mb.subscribe('a', function() { actual.push('mb'); });
       this.sb.subscribe('a', function() { actual.push('sb'); });

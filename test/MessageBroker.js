@@ -2,21 +2,21 @@
 
 require('should');
 
-var MessageBroker = require('../lib/MessageBroker');
-var Subscription = require('../lib/Subscription');
-var Sandbox = require('../lib/Sandbox');
+const MessageBroker = require('../lib/MessageBroker');
+const Subscription = require('../lib/Subscription');
+const Sandbox = require('../lib/Sandbox');
 
 describe("MessageBroker", function()
 {
   it("should emit an empty topic event if the last subscription of the specific topic was canceled", function()
   {
-    var mb = new MessageBroker();
-    var emptyTopicCalls = 0;
+    const mb = new MessageBroker();
+    let emptyTopicCalls = 0;
 
     mb.on('empty topic', function() { ++emptyTopicCalls; });
 
-    var sub1 = mb.subscribe('a');
-    var sub2 = mb.subscribe('a');
+    const sub1 = mb.subscribe('a');
+    const sub2 = mb.subscribe('a');
 
     sub1.cancel();
     sub2.cancel();
@@ -27,12 +27,12 @@ describe("MessageBroker", function()
 
   it("should emit a cancel event if any added subscription was cancelled", function()
   {
-    var mb = new MessageBroker();
-    var cancelCalls = 0;
+    const mb = new MessageBroker();
+    let cancelCalls = 0;
 
     mb.on('cancel', function() { ++cancelCalls; });
 
-    var sub1 = mb.subscribe('a');
+    const sub1 = mb.subscribe('a');
     mb.subscribe('a');
 
     sub1.cancel();
@@ -43,15 +43,15 @@ describe("MessageBroker", function()
 
   it("should pass the cancelled subscription as a first argument to the cancel event", function()
   {
-    var mb = new MessageBroker();
-    var actualSubscription = {};
+    const mb = new MessageBroker();
+    let actualSubscription = {};
 
     mb.on('cancel', function(subscription)
     {
       actualSubscription = subscription;
     });
 
-    var expectedSubscription = mb.subscribe('a');
+    const expectedSubscription = mb.subscribe('a');
 
     expectedSubscription.cancel();
 
@@ -63,7 +63,7 @@ describe("MessageBroker", function()
   {
     it("should allow adding a subscription without a message callback", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       function subscribe()
       {
@@ -76,9 +76,9 @@ describe("MessageBroker", function()
 
     it("should add a subscription to the specified topic", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
-      var cb = function() { ++cbCalls; };
+      const mb = new MessageBroker();
+      let cbCalls = 0;
+      const cb = function() { ++cbCalls; };
 
       mb.subscribe('a', cb);
       mb.publish('a');
@@ -89,9 +89,9 @@ describe("MessageBroker", function()
 
     it("should add a subscription to the specified level 2 topic", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
-      var cb = function() { ++cbCalls; };
+      const mb = new MessageBroker();
+      let cbCalls = 0;
+      const cb = function() { ++cbCalls; };
 
       mb.subscribe('a.b', cb);
       mb.publish('a.b');
@@ -102,9 +102,9 @@ describe("MessageBroker", function()
 
     it("should add a subscription to the specified multi-level topic", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
-      var cb = function() { ++cbCalls; };
+      const mb = new MessageBroker();
+      let cbCalls = 0;
+      const cb = function() { ++cbCalls; };
 
       mb.subscribe('a.b.c.d.e.f', cb);
       mb.publish('a.b.c.d.e.f');
@@ -115,9 +115,9 @@ describe("MessageBroker", function()
 
     it("should return an added subscription", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
-      var sub = mb.subscribe('a');
+      const sub = mb.subscribe('a');
 
       sub.should.an.instanceOf(Subscription);
       mb.count().should.eql({'a': 1});
@@ -125,8 +125,8 @@ describe("MessageBroker", function()
 
     it("should emit a new topic event if it is the first subscription to the topic", function()
     {
-      var mb = new MessageBroker();
-      var newTopicCalls = 0;
+      const mb = new MessageBroker();
+      let newTopicCalls = 0;
 
       mb.on('new topic', function() { ++newTopicCalls; });
 
@@ -139,8 +139,8 @@ describe("MessageBroker", function()
 
     it("should emit a subscribe event for each new subscription", function()
     {
-      var mb = new MessageBroker();
-      var subscribeCalls = 0;
+      const mb = new MessageBroker();
+      let subscribeCalls = 0;
 
       mb.on('subscribe', function() { ++subscribeCalls; });
 
@@ -153,8 +153,8 @@ describe("MessageBroker", function()
 
     it("should add subscriptions from within callbacks", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('a', function()
       {
@@ -169,10 +169,10 @@ describe("MessageBroker", function()
 
     it("should assign different IDs to subscriptions of the same topic", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
-      var sub1Id = mb.subscribe('a').getId();
-      var sub2Id = mb.subscribe('a').getId();
+      const sub1Id = mb.subscribe('a').getId();
+      const sub2Id = mb.subscribe('a').getId();
 
       sub1Id.should.not.equal(sub2Id);
       mb.count().should.eql({'a': 2});
@@ -180,10 +180,10 @@ describe("MessageBroker", function()
 
     it("should assign different IDs to subscriptions of different topics", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
-      var sub1Id = mb.subscribe('a').getId();
-      var sub2Id = mb.subscribe('b').getId();
+      const sub1Id = mb.subscribe('a').getId();
+      const sub2Id = mb.subscribe('b').getId();
 
       sub1Id.should.not.equal(sub2Id);
       mb.count().should.eql({'a': 1, 'b': 1});
@@ -191,8 +191,8 @@ describe("MessageBroker", function()
 
     it("should allow ANY as the only topic part", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('*', function() { ++cbCalls; });
       mb.publish('a');
@@ -205,8 +205,8 @@ describe("MessageBroker", function()
 
     it("should allow ANY as the first topic part", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('*.b', function() { ++cbCalls; });
       mb.publish('a.b');
@@ -220,8 +220,8 @@ describe("MessageBroker", function()
 
     it("should allow ANY as the last topic part", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('a.*', function() { ++cbCalls; });
       mb.publish('a.b');
@@ -235,8 +235,8 @@ describe("MessageBroker", function()
 
     it("should allow ANY as the middle topic part", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('a.*.c', function() { ++cbCalls; });
       mb.publish('a.1.c');
@@ -250,8 +250,8 @@ describe("MessageBroker", function()
 
     it("should allow multiple ANY topic parts", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('*.b.*.c.*', function() { ++cbCalls; });
       mb.publish('1.b.2.c.3');
@@ -265,8 +265,8 @@ describe("MessageBroker", function()
 
     it("should allow ALL as the only topic part", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('**', function() { ++cbCalls; });
       mb.publish('a');
@@ -279,8 +279,8 @@ describe("MessageBroker", function()
 
     it("should allow ALL as the last topic part", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('a.b.**', function() { ++cbCalls; });
       mb.publish('a');
@@ -294,7 +294,7 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified topic is invalid", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.subscribe.bind(mb, '').should.throw();
       mb.subscribe.bind(mb, '.').should.throw();
@@ -304,7 +304,7 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified topic is not a string", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.subscribe.bind(mb, null).should.throw(/^Invalid subscription topic/);
       mb.subscribe.bind(mb, 123).should.throw(/^Invalid subscription topic/);
@@ -318,7 +318,7 @@ describe("MessageBroker", function()
   {
     it("should do nothing if there are no subscriptions to the specified topic", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.unsubscribe('a');
       mb.count().should.eql({});
@@ -326,13 +326,12 @@ describe("MessageBroker", function()
 
     it("should remove the single subscription matching the specified topic", function()
     {
-      var mb = new MessageBroker();
-      var expectedSub;
-      var actualSub = {};
+      const mb = new MessageBroker();
+      let actualSub = {};
 
       mb.on('cancel', function(sub) { actualSub = sub; });
 
-      expectedSub = mb.subscribe('a');
+      const expectedSub = mb.subscribe('a');
       mb.unsubscribe('a');
 
       actualSub.should.equal(expectedSub);
@@ -341,9 +340,9 @@ describe("MessageBroker", function()
 
     it("should remove all subscriptions matching the specified topic", function()
     {
-      var mb = new MessageBroker();
-      var expectedSubs = [];
-      var actualSubs = [];
+      const mb = new MessageBroker();
+      const expectedSubs = [];
+      const actualSubs = [];
 
       mb.on('cancel', function(sub) { actualSubs.push(sub); });
 
@@ -360,9 +359,9 @@ describe("MessageBroker", function()
 
     it("should only remove subscriptions matching the specified topic", function()
     {
-      var mb = new MessageBroker();
-      var expectedSubs = [];
-      var actualSubs = [];
+      const mb = new MessageBroker();
+      const expectedSubs = [];
+      const actualSubs = [];
 
       mb.on('cancel', function(sub) { actualSubs.push(sub); });
 
@@ -378,9 +377,9 @@ describe("MessageBroker", function()
 
     it("should remove subscriptions with multi-level topics", function()
     {
-      var mb = new MessageBroker();
-      var expectedSubs = [];
-      var actualSubs = [];
+      const mb = new MessageBroker();
+      const expectedSubs = [];
+      const actualSubs = [];
 
       mb.on('cancel', function(sub) { actualSubs.push(sub); });
 
@@ -398,7 +397,7 @@ describe("MessageBroker", function()
 
     it("should return self", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.unsubscribe('a').should.equal(mb);
       mb.count().should.eql({});
@@ -406,7 +405,7 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified topic is invalid", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.unsubscribe.bind(mb, '').should.throw();
       mb.unsubscribe.bind(mb, '.').should.throw();
@@ -416,7 +415,7 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified topic is not a string", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.unsubscribe.bind(mb, null).should.throw(/^Invalid subscription topic/);
       mb.unsubscribe.bind(mb, 123).should.throw(/^Invalid subscription topic/);
@@ -425,14 +424,13 @@ describe("MessageBroker", function()
 
     it("should allow new subscriptions and messages after all subscriptions were removed", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
-      var sub1;
+      const mb = new MessageBroker();
+      const calls = [];
 
       mb.subscribe('a');
       mb.unsubscribe();
 
-      sub1 = mb.subscribe('a', function() { calls.push(1); sub1.cancel(); });
+      const sub1 = mb.subscribe('a', function() { calls.push(1); sub1.cancel(); });
       mb.subscribe('a', function() { calls.push(2); });
       mb.publish('a');
       mb.publish('a');
@@ -446,7 +444,7 @@ describe("MessageBroker", function()
   {
     it("should return self", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.publish('a').should.equal(mb);
       mb.count().should.eql({});
@@ -454,8 +452,8 @@ describe("MessageBroker", function()
 
     it("should invoke a callback for a single subscription matching the specified topic", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('a', function() { ++cbCalls; });
       mb.publish('a');
@@ -466,9 +464,9 @@ describe("MessageBroker", function()
 
     it("should invoke callbacks for multiple subscriptions matching the specified topic", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
-      var cb = function() { ++cbCalls; };
+      const mb = new MessageBroker();
+      let cbCalls = 0;
+      const cb = function() { ++cbCalls; };
 
       mb.subscribe('a', cb);
       mb.subscribe('a', cb);
@@ -481,9 +479,9 @@ describe("MessageBroker", function()
 
     it("should pass the specified message to a callback as the first argument", function()
     {
-      var mb = new MessageBroker();
-      var expectedMessage = {expected: 'message'};
-      var actualMessage = {actual: 'message'};
+      const mb = new MessageBroker();
+      const expectedMessage = {expected: 'message'};
+      let actualMessage = {actual: 'message'};
 
       mb.subscribe('a', function(message)
       {
@@ -497,9 +495,9 @@ describe("MessageBroker", function()
 
     it("should pass the specified topic to a callback as the second argument", function()
     {
-      var mb = new MessageBroker();
-      var expectedTopic = 'foo';
-      var actualTopic = '';
+      const mb = new MessageBroker();
+      const expectedTopic = 'foo';
+      let actualTopic = '';
 
       mb.subscribe(expectedTopic, function(_, topic)
       {
@@ -513,9 +511,9 @@ describe("MessageBroker", function()
 
     it("should pass a meta object to a callback as the third argument", function()
     {
-      var mb = new MessageBroker();
-      var expectedMeta = {foo: 'bar'};
-      var actualMeta = {};
+      const mb = new MessageBroker();
+      const expectedMeta = {foo: 'bar'};
+      let actualMeta = {};
 
       mb.subscribe('a', function(message, topic, meta)
       {
@@ -529,10 +527,10 @@ describe("MessageBroker", function()
 
     it("should pass a subscription to a callback as the fourth argument", function()
     {
-      var mb = new MessageBroker();
-      var actualSubscription = {};
+      const mb = new MessageBroker();
+      let actualSubscription = {};
 
-      var expectedSubscription = mb.subscribe('a', function(message, topic, meta, subscription)
+      const expectedSubscription = mb.subscribe('a', function(message, topic, meta, subscription)
       {
         actualSubscription = subscription;
       });
@@ -544,13 +542,13 @@ describe("MessageBroker", function()
 
     it("should emit a message event with the same arguments", function()
     {
-      var mb = new MessageBroker();
-      var expectedTopic = 'EXPECTED_TOPIC';
-      var expectedMessage = {expected: 'message'};
-      var expectedMeta = {expected: 'meta'};
-      var actualTopic = 'ACTUAL_TOPIC';
-      var actualMessage = {actual: 'message'};
-      var actualMeta = {actual: 'meta'};
+      const mb = new MessageBroker();
+      const expectedTopic = 'EXPECTED_TOPIC';
+      const expectedMessage = {expected: 'message'};
+      const expectedMeta = {expected: 'meta'};
+      let actualTopic = 'ACTUAL_TOPIC';
+      let actualMessage = {actual: 'message'};
+      let actualMeta = {actual: 'meta'};
 
       mb.on('message', function(topic, message, meta)
       {
@@ -568,8 +566,8 @@ describe("MessageBroker", function()
 
     it("should emit a message event for each published message", function()
     {
-      var mb = new MessageBroker();
-      var messageCalls = 0;
+      const mb = new MessageBroker();
+      let messageCalls = 0;
 
       mb.on('message', function() { ++messageCalls; });
       mb.publish('a');
@@ -583,8 +581,8 @@ describe("MessageBroker", function()
     
     it("should invoke a callback matching the subscription's filter", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('a')
         .setFilter(function(message)
@@ -603,8 +601,8 @@ describe("MessageBroker", function()
 
     it("should not invoke a callback not matching the subscription's filter", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('a')
         .setFilter(function(message)
@@ -623,8 +621,8 @@ describe("MessageBroker", function()
 
     it("should invoke a callback only the limited amount of times", function()
     {
-      var mb = new MessageBroker();
-      var cbCalls = 0;
+      const mb = new MessageBroker();
+      let cbCalls = 0;
 
       mb.subscribe('a')
         .setLimit(2)
@@ -640,8 +638,8 @@ describe("MessageBroker", function()
 
     it("should emit a cancel event after a subscription reached its message limit", function()
     {
-      var mb = new MessageBroker();
-      var cancelCalls = 0;
+      const mb = new MessageBroker();
+      let cancelCalls = 0;
 
       mb.on('cancel', function() { ++cancelCalls; });
       mb.subscribe('a').setLimit(1);
@@ -653,15 +651,15 @@ describe("MessageBroker", function()
 
     it("should emit a cancel event with the cancelled subscription as the first argument after it has reached its message limit", function()
     {
-      var mb = new MessageBroker();
-      var actualSubscription = {};
+      const mb = new MessageBroker();
+      let actualSubscription = {};
 
       mb.on('cancel', function(subscription)
       {
         actualSubscription = subscription;
       });
 
-      var expectedSubscription = mb.subscribe('a').setLimit(1);
+      const expectedSubscription = mb.subscribe('a').setLimit(1);
 
       mb.publish('a');
 
@@ -671,9 +669,9 @@ describe("MessageBroker", function()
 
     it("should immediately publish from within a callback", function()
     {
-      var mb = new MessageBroker();
-      var actualCalls = [];
-      var expectedCalls = ['before', 'inner', 'after'];
+      const mb = new MessageBroker();
+      const actualCalls = [];
+      const expectedCalls = ['before', 'inner', 'after'];
 
       mb.subscribe('inner', function()
       {
@@ -693,10 +691,10 @@ describe("MessageBroker", function()
 
     it("should not invoke callback of the only subscription cancelled during sending of a message", function()
     {
-      var mb = new MessageBroker();
-      var calls = 0;
+      const mb = new MessageBroker();
+      let calls = 0;
 
-      var sub1 = mb.subscribe('a', function()
+      const sub1 = mb.subscribe('a', function()
       {
         ++calls;
 
@@ -712,21 +710,21 @@ describe("MessageBroker", function()
 
     it("should invoke callback of the only remaining subscription not cancelled during sending of a message", function()
     {
-      var mb = new MessageBroker();
-      var actualSubs = [];
+      const mb = new MessageBroker();
+      const actualSubs = [];
 
-      var sub1 = mb.subscribe('a', function(message, topic, meta, sub)
+      const sub1 = mb.subscribe('a', function(message, topic, meta, sub)
       {
         actualSubs.push(sub);
 
         sub1.cancel();
       });
-      var sub2 = mb.subscribe('a', function(message, topic, meta, sub)
+      const sub2 = mb.subscribe('a', function(message, topic, meta, sub)
       {
         actualSubs.push(sub);
       });
 
-      var expectedSubs = [sub1, sub2, sub2];
+      const expectedSubs = [sub1, sub2, sub2];
 
       mb.publish('a');
       mb.publish('a');
@@ -737,10 +735,10 @@ describe("MessageBroker", function()
 
     it("should not invoke callbacks of multiple subscriptions cancelled during sending of a message", function()
     {
-      var mb = new MessageBroker();
-      var actualSubs = [];
+      const mb = new MessageBroker();
+      const actualSubs = [];
 
-      var sub1 = mb.subscribe('a', function(message, topic, meta, sub)
+      const sub1 = mb.subscribe('a', function(message, topic, meta, sub)
       {
         actualSubs.push(sub);
 
@@ -753,12 +751,12 @@ describe("MessageBroker", function()
         actualSubs.push(sub);
       }
 
-      var sub2 = mb.subscribe('a', addSub);
-      var sub3 = mb.subscribe('a', addSub);
-      var sub4 = mb.subscribe('a', addSub);
-      var sub5 = mb.subscribe('a', addSub);
+      const sub2 = mb.subscribe('a', addSub);
+      const sub3 = mb.subscribe('a', addSub);
+      const sub4 = mb.subscribe('a', addSub);
+      const sub5 = mb.subscribe('a', addSub);
 
-      var expectedSubs = [sub1, sub3, sub5];
+      const expectedSubs = [sub1, sub3, sub5];
 
       mb.publish('a');
 
@@ -768,10 +766,10 @@ describe("MessageBroker", function()
 
     it("should not invoke callbacks of multiple subscriptions cancelled during sending of a message in reverse order", function()
     {
-      var mb = new MessageBroker();
-      var actualSubs = [];
+      const mb = new MessageBroker();
+      const actualSubs = [];
 
-      var sub1 = mb.subscribe('a', function(message, topic, meta, sub)
+      const sub1 = mb.subscribe('a', function(message, topic, meta, sub)
       {
         actualSubs.push(sub);
 
@@ -784,12 +782,12 @@ describe("MessageBroker", function()
         actualSubs.push(sub);
       }
 
-      var sub2 = mb.subscribe('a', addSub);
-      var sub3 = mb.subscribe('a', addSub);
-      var sub4 = mb.subscribe('a', addSub);
-      var sub5 = mb.subscribe('a', addSub);
+      const sub2 = mb.subscribe('a', addSub);
+      const sub3 = mb.subscribe('a', addSub);
+      const sub4 = mb.subscribe('a', addSub);
+      const sub5 = mb.subscribe('a', addSub);
 
-      var expectedSubs = [sub1, sub3, sub5];
+      const expectedSubs = [sub1, sub3, sub5];
 
       mb.publish('a');
 
@@ -799,7 +797,7 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified topic is invalid", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.publish.bind(mb, '').should.throw();
       mb.publish.bind(mb, '.').should.throw();
@@ -809,7 +807,7 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified topic is not a string", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.publish.bind(mb, undefined).should.throw(/^Invalid subscription topic/);
       mb.publish.bind(mb, 123).should.throw(/^Invalid subscription topic/);
@@ -818,7 +816,7 @@ describe("MessageBroker", function()
 
     it("should set the meta parameter to an empty object if it was not specified", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.on('message', function(message, topic, meta)
       {
@@ -839,9 +837,9 @@ describe("MessageBroker", function()
     {
       Object.keys(topicToCountMap).forEach(function(topic)
       {
-        var count = topicToCountMap[topic];
+        const count = topicToCountMap[topic];
 
-        for (var i = 0; i < count; ++i)
+        for (let i = 0; i < count; ++i)
         {
           mb.subscribe(topic);
         }
@@ -850,43 +848,43 @@ describe("MessageBroker", function()
 
     it("should return an empty object if there are no subscriptions", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.count().should.eql({});
     });
 
     it("should return an object with topic as a key and 1 as a value if there is only one subscription", function()
     {
-      var mb = new MessageBroker();
-      var expectedCount = {
+      const mb = new MessageBroker();
+      const expectedCount = {
         'a': 1
       };
 
       subscribeToTopics(mb, expectedCount);
 
-      var actualCount = mb.count();
+      const actualCount = mb.count();
 
       actualCount.should.eql(expectedCount);
     });
 
     it("should return an object with topic as a key and number of subscriptions to that topic as a value", function()
     {
-      var mb = new MessageBroker();
-      var expectedCount = {
+      const mb = new MessageBroker();
+      const expectedCount = {
         'a': 3
       };
 
       subscribeToTopics(mb, expectedCount);
 
-      var actualCount = mb.count();
+      const actualCount = mb.count();
 
       actualCount.should.eql(expectedCount);
     });
 
     it("should return an object with topics as keys and number of subscriptions to these topics as values", function()
     {
-      var mb = new MessageBroker();
-      var expectedCount = {
+      const mb = new MessageBroker();
+      const expectedCount = {
         'a': 1,
         'b': 2,
         'c': 1
@@ -894,15 +892,15 @@ describe("MessageBroker", function()
 
       subscribeToTopics(mb, expectedCount);
 
-      var actualCount = mb.count();
+      const actualCount = mb.count();
 
       actualCount.should.eql(expectedCount);
     });
 
     it("should support nested subscriptions", function()
     {
-      var mb = new MessageBroker();
-      var expectedCount = {
+      const mb = new MessageBroker();
+      const expectedCount = {
         'a.b': 1,
         'a.b.c': 2,
         'z.x.y': 1
@@ -910,15 +908,15 @@ describe("MessageBroker", function()
 
       subscribeToTopics(mb, expectedCount);
 
-      var actualCount = mb.count();
+      const actualCount = mb.count();
 
       actualCount.should.eql(expectedCount);
     });
 
     it("should support subscriptions with ANY topic part", function()
     {
-      var mb = new MessageBroker();
-      var expectedCount = {
+      const mb = new MessageBroker();
+      const expectedCount = {
         '*': 1,
         'a.*.c': 2,
         'z.*.*': 1
@@ -926,15 +924,15 @@ describe("MessageBroker", function()
 
       subscribeToTopics(mb, expectedCount);
 
-      var actualCount = mb.count();
+      const actualCount = mb.count();
 
       actualCount.should.eql(expectedCount);
     });
 
     it("should support subscriptions with ALL topic part", function()
     {
-      var mb = new MessageBroker();
-      var expectedCount = {
+      const mb = new MessageBroker();
+      const expectedCount = {
         '**': 1,
         'a.**': 2,
         'z.y.**': 1
@@ -942,15 +940,15 @@ describe("MessageBroker", function()
 
       subscribeToTopics(mb, expectedCount);
 
-      var actualCount = mb.count();
+      const actualCount = mb.count();
 
       actualCount.should.eql(expectedCount);
     });
 
     it("should support subscriptions with mixed topic parts", function()
     {
-      var mb = new MessageBroker();
-      var expectedCount = {
+      const mb = new MessageBroker();
+      const expectedCount = {
         '**': 1,
         'a': 2,
         'a.**': 2,
@@ -961,7 +959,7 @@ describe("MessageBroker", function()
 
       subscribeToTopics(mb, expectedCount);
 
-      var actualCount = mb.count();
+      const actualCount = mb.count();
 
       actualCount.should.eql(expectedCount);
     });
@@ -971,9 +969,9 @@ describe("MessageBroker", function()
   {
     it("should return an instance of Sandbox bound to the creating MessageBroker", function()
     {
-      var mb = new MessageBroker();
-      var sb = mb.sandbox();
-      var messageCalls = 0;
+      const mb = new MessageBroker();
+      const sb = mb.sandbox();
+      let messageCalls = 0;
 
       sb.should.an.instanceOf(Sandbox);
 
@@ -988,9 +986,9 @@ describe("MessageBroker", function()
   {
     it("should cancel all subscriptions", function()
     {
-      var mb = new MessageBroker();
-      var expectedSubs = [];
-      var actualSubs = [];
+      const mb = new MessageBroker();
+      const expectedSubs = [];
+      const actualSubs = [];
 
       mb.on('cancel', function(sub) { actualSubs.push(sub); });
 
@@ -1008,9 +1006,9 @@ describe("MessageBroker", function()
 
     it("should emit empty topic for each distinct subscribed topic", function()
     {
-      var mb = new MessageBroker();
-      var expectedTopics = ['a', 'b', 'c'];
-      var actualTopics = [];
+      const mb = new MessageBroker();
+      const expectedTopics = ['a', 'b', 'c'];
+      const actualTopics = [];
 
       mb.on('empty topic', function(topic) { actualTopics.push(topic); });
 
@@ -1029,9 +1027,9 @@ describe("MessageBroker", function()
   {
     it("should add the specified callback to the specified event", function()
     {
-      var mb = new MessageBroker();
-      var expectedEmittedEvents = ['subscribe', 'cancel', 'new topic', 'empty topic', 'message'];
-      var actualEmittedEvents = [];
+      const mb = new MessageBroker();
+      const expectedEmittedEvents = ['subscribe', 'cancel', 'new topic', 'empty topic', 'message'];
+      const actualEmittedEvents = [];
 
       expectedEmittedEvents.forEach(function(eventName)
       {
@@ -1048,8 +1046,8 @@ describe("MessageBroker", function()
 
     it("should allow multiple callbacks to the same event", function()
     {
-      var mb = new MessageBroker();
-      var calls = 0;
+      const mb = new MessageBroker();
+      let calls = 0;
 
       mb.on('message', function() { ++calls; });
       mb.on('message', function() { ++calls; });
@@ -1062,14 +1060,14 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified event name is invalid", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.on.bind(mb, 'hopefully an unknown event', function() {}).should.throw();
     });
 
     it("should return self", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.on('message', function() {}).should.equal(mb);
     });
@@ -1079,15 +1077,15 @@ describe("MessageBroker", function()
   {
     it("should do nothing if no callbacks were added for the specified event", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.off('message', function() {});
     });
 
     it("should do nothing if the specified callback does not match the one added for the specified event", function()
     {
-      var mb = new MessageBroker();
-      var calls = 0;
+      const mb = new MessageBroker();
+      let calls = 0;
 
       mb.on('message', function() { ++calls; });
       mb.off('message', function() {});
@@ -1098,9 +1096,9 @@ describe("MessageBroker", function()
 
     it("should remove the matching event and callback", function()
     {
-      var mb = new MessageBroker();
-      var calls = 0;
-      var cb = function() { ++calls; };
+      const mb = new MessageBroker();
+      let calls = 0;
+      const cb = function() { ++calls; };
 
       mb.on('message', cb);
       mb.off('message', cb);
@@ -1111,11 +1109,11 @@ describe("MessageBroker", function()
 
     it("should not remove not matching event and callback", function()
     {
-      var mb = new MessageBroker();
-      var calls1 = 0;
-      var calls2 = 0;
-      var cb1 = function() { ++calls1; };
-      var cb2 = function() { ++calls2; };
+      const mb = new MessageBroker();
+      let calls1 = 0;
+      let calls2 = 0;
+      const cb1 = function() { ++calls1; };
+      const cb2 = function() { ++calls2; };
 
       mb.on('message', cb1);
       mb.on('message', cb2);
@@ -1128,14 +1126,14 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified event name is invalid", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.off.bind(mb, 'hopefully an unknown event', function() {}).should.throw();
     });
 
     it("should return self", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.off('message', function() {}).should.equal(mb);
     });
@@ -1145,16 +1143,16 @@ describe("MessageBroker", function()
   {
     it("should do nothing if there are no callbacks added for the specified event", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.emit('message');
     });
 
     it("should invoke callbacks added for the specified event", function()
     {
-      var mb = new MessageBroker();
-      var calls = 0;
-      var cb = function() { ++calls; };
+      const mb = new MessageBroker();
+      let calls = 0;
+      const cb = function() { ++calls; };
 
       mb.on('message', cb);
       mb.on('message', cb);
@@ -1165,9 +1163,9 @@ describe("MessageBroker", function()
 
     it("should pass the additional arguments to the callback", function()
     {
-      var mb = new MessageBroker();
-      var expectedArgs = [];
-      var actualArgs = [];
+      const mb = new MessageBroker();
+      let expectedArgs = [];
+      let actualArgs = [];
 
       mb.on('message', function()
       {
@@ -1199,9 +1197,9 @@ describe("MessageBroker", function()
 
     it("should pass the additional arguments to all callbacks", function()
     {
-      var mb = new MessageBroker();
-      var expectedArgs = [];
-      var actualArgs = [];
+      const mb = new MessageBroker();
+      const expectedArgs = [];
+      const actualArgs = [];
 
       function pushActualArgs()
       {
@@ -1230,14 +1228,14 @@ describe("MessageBroker", function()
 
     it("should throw an Error if the specified event name is invalid", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.emit.bind(mb, 'hopefully an unknown event').should.throw();
     });
 
     it("should return self", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.emit('message').should.equal(mb);
     });
@@ -1247,11 +1245,11 @@ describe("MessageBroker", function()
   {
     it("should clean chosen subscriptions", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
-      var s1, s2, s3, s4;
+      const mb = new MessageBroker();
+      const calls = [];
+      let s4;
 
-      s1 = mb.subscribe('a', function()
+      const s1 = mb.subscribe('a', function()
       {
         calls.push(1);
         s2.cancel();
@@ -1261,8 +1259,8 @@ describe("MessageBroker", function()
           s4 = mb.subscribe('a', function() { calls.push(4); });
         }
       });
-      s2 = mb.subscribe('a', function() { calls.push(2); });
-      s3 = mb.subscribe('a', function()
+      const s2 = mb.subscribe('a', function() { calls.push(2); });
+      const s3 = mb.subscribe('a', function()
       {
         calls.push(3);
         s1.cancel();
@@ -1279,11 +1277,11 @@ describe("MessageBroker", function()
 
     it("should clean all subscriptions", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
-      var s1, s2, s3, s4;
+      const mb = new MessageBroker();
+      const calls = [];
+      let s4;
 
-      s1 = mb.subscribe('a', function()
+      const s1 = mb.subscribe('a', function()
       {
         calls.push(1);
         s2.cancel();
@@ -1293,8 +1291,8 @@ describe("MessageBroker", function()
           s4 = mb.subscribe('a', function() { calls.push(4); });
         }
       });
-      s2 = mb.subscribe('a', function() { calls.push(2); });
-      s3 = mb.subscribe('a', function()
+      const s2 = mb.subscribe('a', function() { calls.push(2); });
+      const s3 = mb.subscribe('a', function()
       {
         calls.push(3);
         s4.cancel();
@@ -1312,11 +1310,10 @@ describe("MessageBroker", function()
 
     it("should clean the single cancelled subscription", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
-      var s1;
+      const mb = new MessageBroker();
+      const calls = [];
 
-      s1 = mb.subscribe('a', function()
+      const s1 = mb.subscribe('a', function()
       {
         calls.push(1);
         s1.cancel();
@@ -1333,9 +1330,9 @@ describe("MessageBroker", function()
 
     it("should allow a callback to unsubscribe from its own topic", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
-      var emptyTopics = [];
+      const mb = new MessageBroker();
+      const calls = [];
+      const emptyTopics = [];
 
       mb.on('empty topic', function(topic) { emptyTopics.push(topic); });
 
@@ -1357,8 +1354,8 @@ describe("MessageBroker", function()
 
     it("should allow a callback to remove all subscriptions", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
+      const mb = new MessageBroker();
+      const calls = [];
 
       mb.subscribe('a', function() { calls.push(1); mb.unsubscribe(); });
       mb.subscribe('a', function() { calls.push(2); });
@@ -1378,9 +1375,9 @@ describe("MessageBroker", function()
 
     it("should allow a callback to destroy the broker", function()
     {
-      var mb1 = new MessageBroker();
-      var mb2 = new MessageBroker();
-      var calls = [];
+      const mb1 = new MessageBroker();
+      const mb2 = new MessageBroker();
+      const calls = [];
 
       mb1.subscribe('a', function() { calls.push(1); mb1.destroy(); });
       mb1.subscribe('a', function() { calls.push(2); });
@@ -1397,9 +1394,8 @@ describe("MessageBroker", function()
 
     it("should keep a subscription that a callback adds after it unsubscribed from its own topic", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
-      var s2;
+      const mb = new MessageBroker();
+      const calls = [];
 
       mb.subscribe('a', function()
       {
@@ -1408,7 +1404,7 @@ describe("MessageBroker", function()
         mb.unsubscribe('a');
         mb.subscribe('a', function() { calls.push(4); });
       });
-      s2 = mb.subscribe('a', function() { calls.push(2); });
+      const s2 = mb.subscribe('a', function() { calls.push(2); });
       mb.subscribe('a', function() { calls.push(3); });
 
       mb.publish('a');
@@ -1420,9 +1416,9 @@ describe("MessageBroker", function()
 
     it("should keep a subscription that a cancel listener adds during unsubscribe", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
-      var added = false;
+      const mb = new MessageBroker();
+      const calls = [];
+      let added = false;
 
       mb.on('cancel', function()
       {
@@ -1444,8 +1440,8 @@ describe("MessageBroker", function()
 
     it("should rethrow an Error from a callback and not send the message to the next subscriptions", function()
     {
-      var mb = new MessageBroker();
-      var calls = [];
+      const mb = new MessageBroker();
+      const calls = [];
 
       mb.subscribe('a', function() { calls.push(1); throw new Error('TEST'); });
       mb.subscribe('a', function() { calls.push(2); });
@@ -1458,16 +1454,15 @@ describe("MessageBroker", function()
 
     it("should remove cancelled subscriptions after a callback threw an Error", function()
     {
-      var mb = new MessageBroker();
-      var emptyTopics = [];
-      var s2;
+      const mb = new MessageBroker();
+      const emptyTopics = [];
 
       mb.on('empty topic', function(topic) { emptyTopics.push(topic); });
 
-      var s1 = mb.subscribe('a', function() { s2.cancel(); throw new Error('TEST'); });
-      s2 = mb.subscribe('a');
-      var s3 = mb.subscribe('a');
-      var s4 = mb.subscribe('a.b', function() { throw new Error('TEST'); });
+      const s1 = mb.subscribe('a', function() { s2.cancel(); throw new Error('TEST'); });
+      const s2 = mb.subscribe('a');
+      const s3 = mb.subscribe('a');
+      const s4 = mb.subscribe('a.b', function() { throw new Error('TEST'); });
 
       mb.publish.bind(mb, 'a').should.throw('TEST');
       mb.count().should.be.eql({'a': 2, 'a.b': 1});
@@ -1484,15 +1479,14 @@ describe("MessageBroker", function()
 
     it("should emit an empty topic event if all subscriptions were cancelled during sending of a message", function()
     {
-      var mb = new MessageBroker();
-      var events = [];
-      var s1, s2;
+      const mb = new MessageBroker();
+      const events = [];
 
       mb.on('new topic', function(topic) { events.push('new ' + topic); });
       mb.on('empty topic', function(topic) { events.push('empty ' + topic); });
 
-      s1 = mb.subscribe('a', function() { s1.cancel(); s2.cancel(); });
-      s2 = mb.subscribe('a');
+      const s1 = mb.subscribe('a', function() { s1.cancel(); s2.cancel(); });
+      const s2 = mb.subscribe('a');
       mb.publish('a');
       mb.subscribe('a');
 
@@ -1502,14 +1496,13 @@ describe("MessageBroker", function()
 
     it("should not emit an empty topic event if only some subscriptions were cancelled during sending of a message", function()
     {
-      var mb = new MessageBroker();
-      var emptyTopics = [];
-      var s1, s2;
+      const mb = new MessageBroker();
+      const emptyTopics = [];
 
       mb.on('empty topic', function(topic) { emptyTopics.push(topic); });
 
-      s1 = mb.subscribe('a', function() { s1.cancel(); s2.cancel(); });
-      s2 = mb.subscribe('a');
+      const s1 = mb.subscribe('a', function() { s1.cancel(); s2.cancel(); });
+      const s2 = mb.subscribe('a');
       mb.subscribe('a');
       mb.publish('a');
 
@@ -1520,7 +1513,7 @@ describe("MessageBroker", function()
 
   describe("topic parts that are Object.prototype property names", function()
   {
-    var TOPICS = [
+    const TOPICS = [
       'constructor',
       '__proto__',
       'toString',
@@ -1534,18 +1527,18 @@ describe("MessageBroker", function()
     function createCount(topics)
     {
       // JSON.parse() creates an own `__proto__` property.
-      var pairs = topics.map(function(topic) { return JSON.stringify(topic) + ':1'; });
+      const pairs = topics.map(function(topic) { return JSON.stringify(topic) + ':1'; });
 
       return JSON.parse('{' + pairs.join(',') + '}');
     }
 
     it("should send messages to subscriptions of these topics", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       TOPICS.forEach(function(topic)
       {
-        var calls = [];
+        const calls = [];
 
         mb.subscribe(topic, function(message, actualTopic) { calls.push([message, actualTopic]); });
         mb.publish(topic, 'hello');
@@ -1556,8 +1549,8 @@ describe("MessageBroker", function()
 
     it("should not send messages to subscriptions of other topics", function()
     {
-      var mb = new MessageBroker();
-      var calls = 0;
+      const mb = new MessageBroker();
+      let calls = 0;
 
       mb.subscribe('a', function() { ++calls; });
       mb.subscribe('constructor', function() { ++calls; });
@@ -1574,7 +1567,7 @@ describe("MessageBroker", function()
 
     it("should do nothing if messages are published to these topics without subscriptions", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       TOPICS.forEach(function(topic) { mb.publish(topic); });
 
@@ -1583,8 +1576,8 @@ describe("MessageBroker", function()
 
     it("should send messages to ANY and ALL subscriptions", function()
     {
-      var mb = new MessageBroker();
-      var calls = {};
+      const mb = new MessageBroker();
+      const calls = {};
 
       ['*', '**', 'a.*', 'a.**', '*.constructor'].forEach(function(topic)
       {
@@ -1609,8 +1602,8 @@ describe("MessageBroker", function()
 
     it("should remove subscriptions of these topics", function()
     {
-      var mb = new MessageBroker();
-      var cancelCalls = 0;
+      const mb = new MessageBroker();
+      let cancelCalls = 0;
 
       mb.on('cancel', function() { ++cancelCalls; });
 
@@ -1623,7 +1616,7 @@ describe("MessageBroker", function()
 
     it("should do nothing if there are no subscriptions to these topics", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       mb.subscribe('a');
 
@@ -1634,11 +1627,11 @@ describe("MessageBroker", function()
 
     it("should count subscriptions of these topics", function()
     {
-      var mb = new MessageBroker();
+      const mb = new MessageBroker();
 
       TOPICS.forEach(function(topic) { mb.subscribe(topic); });
 
-      var actualCount = mb.count();
+      const actualCount = mb.count();
 
       Object.keys(actualCount).sort().should.eql(TOPICS.slice().sort());
       actualCount.should.eql(createCount(TOPICS));
@@ -1647,8 +1640,8 @@ describe("MessageBroker", function()
 
     it("should cancel subscriptions of these topics if the broker is destroyed", function()
     {
-      var mb = new MessageBroker();
-      var emptyTopics = [];
+      const mb = new MessageBroker();
+      const emptyTopics = [];
 
       mb.on('empty topic', function(topic) { emptyTopics.push(topic); });
 
@@ -1662,9 +1655,9 @@ describe("MessageBroker", function()
 
     it("should support these topics in a sandbox", function()
     {
-      var mb = new MessageBroker();
-      var sb = mb.sandbox();
-      var calls = 0;
+      const mb = new MessageBroker();
+      const sb = mb.sandbox();
+      let calls = 0;
 
       sb.subscribe('constructor', function() { ++calls; });
       sb.subscribe('__proto__', function() { ++calls; });
