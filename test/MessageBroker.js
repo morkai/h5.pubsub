@@ -1334,6 +1334,192 @@ describe("MessageBroker", function()
       calls.should.be.eql([1, 2, 2, 2]);
       mb.count().should.be.eql({a: 1});
     });
+
+    it("should allow a callback to unsubscribe from its own topic", function()
+    {
+      var mb = new MessageBroker();
+      var calls = [];
+      var emptyTopics = [];
+
+      mb.on('empty topic', function(topic) { emptyTopics.push(topic); });
+
+      mb.subscribe('a', function() { calls.push(1); mb.unsubscribe('a'); });
+      mb.subscribe('a', function() { calls.push(2); });
+      mb.subscribe('a.b', function() { calls.push(3); mb.unsubscribe('a.b'); });
+      mb.subscribe('a.b', function() { calls.push(4); });
+      mb.subscribe('a.b', function() { calls.push(5); });
+
+      mb.publish('a');
+      mb.publish('a.b');
+      mb.publish('a');
+      mb.publish('a.b');
+
+      calls.should.be.eql([1, 3]);
+      emptyTopics.should.be.eql(['a', 'a.b']);
+      mb.count().should.be.eql({});
+    });
+
+    it("should allow a callback to remove all subscriptions", function()
+    {
+      var mb = new MessageBroker();
+      var calls = [];
+
+      mb.subscribe('a', function() { calls.push(1); mb.unsubscribe(); });
+      mb.subscribe('a', function() { calls.push(2); });
+      mb.subscribe('**', function() { calls.push(3); });
+
+      mb.publish('a');
+
+      calls.should.be.eql([3, 1]);
+      mb.count().should.be.eql({});
+
+      mb.subscribe('a', function() { calls.push(4); });
+      mb.publish('a');
+
+      calls.should.be.eql([3, 1, 4]);
+      mb.count().should.be.eql({a: 1});
+    });
+
+    it("should allow a callback to destroy the broker", function()
+    {
+      var mb1 = new MessageBroker();
+      var mb2 = new MessageBroker();
+      var calls = [];
+
+      mb1.subscribe('a', function() { calls.push(1); mb1.destroy(); });
+      mb1.subscribe('a', function() { calls.push(2); });
+      mb1.publish('a');
+
+      mb2.subscribe('**', function() { calls.push(3); mb2.destroy(); });
+      mb2.subscribe('a', function() { calls.push(4); });
+      mb2.publish('a');
+
+      calls.should.be.eql([1, 3]);
+      mb1.count().should.be.eql({});
+      mb2.count().should.be.eql({});
+    });
+
+    it("should keep a subscription that a callback adds after it unsubscribed from its own topic", function()
+    {
+      var mb = new MessageBroker();
+      var calls = [];
+      var s2;
+
+      mb.subscribe('a', function()
+      {
+        calls.push(1);
+        s2.cancel();
+        mb.unsubscribe('a');
+        mb.subscribe('a', function() { calls.push(4); });
+      });
+      s2 = mb.subscribe('a', function() { calls.push(2); });
+      mb.subscribe('a', function() { calls.push(3); });
+
+      mb.publish('a');
+      mb.publish('a');
+
+      calls.should.be.eql([1, 4]);
+      mb.count().should.be.eql({a: 1});
+    });
+
+    it("should keep a subscription that a cancel listener adds during unsubscribe", function()
+    {
+      var mb = new MessageBroker();
+      var calls = [];
+      var added = false;
+
+      mb.on('cancel', function()
+      {
+        if (!added)
+        {
+          added = true;
+          mb.subscribe('a', function() { calls.push(3); });
+        }
+      });
+
+      mb.subscribe('a', function() { calls.push(1); });
+      mb.subscribe('a', function() { calls.push(2); });
+      mb.unsubscribe('a');
+      mb.publish('a');
+
+      calls.should.be.eql([3]);
+      mb.count().should.be.eql({a: 1});
+    });
+
+    it("should rethrow an Error from a callback and not send the message to the next subscriptions", function()
+    {
+      var mb = new MessageBroker();
+      var calls = [];
+
+      mb.subscribe('a', function() { calls.push(1); throw new Error('TEST'); });
+      mb.subscribe('a', function() { calls.push(2); });
+
+      mb.publish.bind(mb, 'a').should.throw('TEST');
+
+      calls.should.be.eql([1]);
+      mb.count().should.be.eql({a: 2});
+    });
+
+    it("should remove cancelled subscriptions after a callback threw an Error", function()
+    {
+      var mb = new MessageBroker();
+      var emptyTopics = [];
+      var s2;
+
+      mb.on('empty topic', function(topic) { emptyTopics.push(topic); });
+
+      var s1 = mb.subscribe('a', function() { s2.cancel(); throw new Error('TEST'); });
+      s2 = mb.subscribe('a');
+      var s3 = mb.subscribe('a');
+      var s4 = mb.subscribe('a.b', function() { throw new Error('TEST'); });
+
+      mb.publish.bind(mb, 'a').should.throw('TEST');
+      mb.count().should.be.eql({'a': 2, 'a.b': 1});
+
+      mb.publish.bind(mb, 'a.b').should.throw('TEST');
+
+      s1.cancel();
+      s3.cancel();
+      s4.cancel();
+
+      mb.count().should.be.eql({});
+      emptyTopics.should.be.eql(['a', 'a.b']);
+    });
+
+    it("should emit an empty topic event if all subscriptions were cancelled during sending of a message", function()
+    {
+      var mb = new MessageBroker();
+      var events = [];
+      var s1, s2;
+
+      mb.on('new topic', function(topic) { events.push('new ' + topic); });
+      mb.on('empty topic', function(topic) { events.push('empty ' + topic); });
+
+      s1 = mb.subscribe('a', function() { s1.cancel(); s2.cancel(); });
+      s2 = mb.subscribe('a');
+      mb.publish('a');
+      mb.subscribe('a');
+
+      events.should.be.eql(['new a', 'empty a', 'new a']);
+      mb.count().should.be.eql({a: 1});
+    });
+
+    it("should not emit an empty topic event if only some subscriptions were cancelled during sending of a message", function()
+    {
+      var mb = new MessageBroker();
+      var emptyTopics = [];
+      var s1, s2;
+
+      mb.on('empty topic', function(topic) { emptyTopics.push(topic); });
+
+      s1 = mb.subscribe('a', function() { s1.cancel(); s2.cancel(); });
+      s2 = mb.subscribe('a');
+      mb.subscribe('a');
+      mb.publish('a');
+
+      emptyTopics.should.be.eql([]);
+      mb.count().should.be.eql({a: 1});
+    });
   });
 
   describe("topic parts that are Object.prototype property names", function()
