@@ -1,11 +1,7 @@
-/*jshint maxlen:999*/
-/*global describe:false,it:false,afterEach:false*/
-
 'use strict';
 
-var LIB_DIR = process.env.LIB_FOR_TESTS_DIR || '../lib';
 var should = require('should');
-var Subscription = require(LIB_DIR + '/Subscription');
+var Subscription = require('../lib/Subscription');
 
 describe("Subscription", function()
 {
@@ -396,7 +392,9 @@ describe("Subscription", function()
       var actualArgs = [];
 
       sub.setFilter(function() { actualArgs = Array.prototype.slice.call(arguments); });
-      sub.send(expectedArgs[1], expectedArgs[0], expectedArgs);
+      sub.send(expectedArgs[1], expectedArgs[0], expectedArgs[2]);
+
+      actualArgs.should.eql(expectedArgs);
     });
 
     it("should emit a message event", function()

@@ -1,14 +1,10 @@
-/*jshint maxlen:999,maxstatements:999*/
-/*global describe:false,it:false*/
-
 'use strict';
 
 require('should');
 
-var LIB_DIR = process.env.LIB_FOR_TESTS_DIR || '../lib';
-var MessageBroker = require(LIB_DIR + '/MessageBroker');
-var Subscription = require(LIB_DIR + '/Subscription');
-var Sandbox = require(LIB_DIR + '/Sandbox');
+var MessageBroker = require('../lib/MessageBroker');
+var Subscription = require('../lib/Subscription');
+var Sandbox = require('../lib/Sandbox');
 
 describe("MessageBroker", function()
 {
@@ -1318,14 +1314,14 @@ describe("MessageBroker", function()
     {
       var mb = new MessageBroker();
       var calls = [];
-      var s1, s2;
+      var s1;
 
       s1 = mb.subscribe('a', function()
       {
         calls.push(1);
         s1.cancel();
       });
-      s2 = mb.subscribe('a', function() { calls.push(2); });
+      mb.subscribe('a', function() { calls.push(2); });
 
       mb.publish('a');
       mb.publish('a');
